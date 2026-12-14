@@ -1,3 +1,4 @@
+
 plugins {
     id 'dev.architectury.loom'
     id 'com.github.johnrengelman.shadow'
@@ -21,16 +22,27 @@ configurations {
 }
 
 dependencies {
-    forge "net.minecraftforge:forge:\${minecraft_version}-\${forge_version}"
-    modApi "dev.architectury:architectury-forge:\${architectury_version}"
+    forge "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    modApi "dev.architectury:architectury-forge:${architectury_version}"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowCommon(project(path: ':common', configuration: 'transformProductionForge')) { transitive false }
+    // MTR dependency
+    modImplementation files("../checkouts/mtr-forge.jar")
+
+    common(project(path: ':common', configuration: 'namedElements')) {
+        transitive false
+    }
+
+    shadowCommon(project(path: ':common', configuration: 'transformProductionForge')) {
+        transitive false
+    }
 }
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('META-INF/mods.toml') { expand version: project.version }
+
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version
+    }
 }
 
 shadowJar {
